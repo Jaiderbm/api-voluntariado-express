@@ -21,21 +21,25 @@ app.use("/certificados", certificadosRoutes);
 app.use("/evaluaciones", evaluacionesRoutes);
 
 // Ruta prueba
-app.get("/", (req, res) => {
-  res.json({ message: "API 2 funcionando 🚀" });
+app.get("/", async (req, res) => {
+  try {
+    await sequelize.authenticate(); // conecta bajo demanda
+    res.json({ message: "API 2 funcionando 🚀" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error conectando a BD" });
+  }
 });
 
-// Conectar BD y levantar servidor
-sequelize.sync()
-  .then(() => {
-    console.log("Base de datos sincronizada");
+// SOLO local
+if (process.env.NODE_ENV !== "production") {
+  const PORT = process.env.PORT || 3000;
 
-    const PORT = process.env.PORT || 3000;
-
+  sequelize.sync().then(() => {
     app.listen(PORT, () => {
       console.log("Servidor en puerto " + PORT);
     });
-  })
-  .catch((err) => {
-    console.error("Error BD:", err);
   });
+}
+
+module.exports = app;
